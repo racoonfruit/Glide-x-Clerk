@@ -1,0 +1,321 @@
+* {
+  box-sizing: border-box;
+}
+body {
+  background: #f4f6f2;
+  color: #112f29;
+  font:
+    500 15px/1.6 "Manrope Variable",
+    sans-serif;
+}
+header,
+strong,
+small,
+button,
+.scenario,
+.field,
+aside div,
+dl div,
+.icon {
+  display: flex;
+  align-items: center;
+}
+header {
+  justify-content: space-between;
+  padding: 28px 5vw;
+}
+strong {
+  font-size: 23px;
+  font-weight: 830;
+  letter-spacing: -1px;
+  gap: 10px;
+}
+strong svg {
+  color: #078263;
+  width: 28px;
+  height: 28px;
+}
+i {
+  font-style: normal;
+  color: #85938a;
+  font-weight: 400;
+}
+small {
+  background: #e4eee6;
+  color: #205e48;
+  font-weight: 700;
+  padding: 6px 14px;
+  border-radius: 24px;
+  gap: 8px;
+}
+b {
+  background: #239660;
+  border-radius: 50%;
+  width: 7px;
+  height: 7px;
+}
+main {
+  display: grid;
+  place-items: center;
+  min-height: calc(100svh - 100px);
+  padding: 20px 5vw 9vh;
+}
+article {
+  width: min(100%, 1000px);
+  display: grid;
+  grid-template-columns: 53fr 47fr;
+  border-radius: 30px;
+  box-shadow:
+    0 18px 65px #2549340c,
+    0 3px 8px #25493406;
+  background: white;
+  overflow: hidden;
+  border: 1px solid #e3e8e1;
+  padding: 12px;
+  min-height: 565px;
+}
+.content {
+  align-self: center;
+  padding: 44px clamp(28px, 5vw, 66px);
+}
+aside {
+  border-radius: 20px;
+  background: #d5ece5 url(/hills.svg) center center/cover;
+  display: flex;
+  align-items: end;
+  justify-content: center;
+  padding: 30px;
+}
+aside div {
+  font-weight: 600;
+  gap: 9px;
+  color: #f4fff9;
+  font-size: 14px;
+  letter-spacing: 0.2px;
+}
+.icon {
+  width: 49px;
+  height: 49px;
+  background: #e5f5ea;
+  color: #087755;
+  border-radius: 15px;
+  justify-content: center;
+}
+h1 {
+  font-size: clamp(32px, 3vw, 42px);
+  margin: 18px 0 10px;
+  line-height: 1.15;
+  letter-spacing: -1.65px;
+  font-weight: 790;
+}
+p {
+  color: #596962;
+  margin: 0 0 28px;
+  font-size: 15px;
+}
+label {
+  font-weight: 750;
+  font-size: 14px;
+}
+.field {
+  border: 1px solid #cbd5ce;
+  height: 56px;
+  border-radius: 13px;
+  margin-top: 8px;
+}
+.field:focus-within {
+  outline: 3px solid #92d6be;
+  border-color: #156b55;
+}
+.field span {
+  border-right: 1px solid #dbe1dc;
+  padding: 0 16px;
+  white-space: nowrap;
+  font-weight: 650;
+}
+input,
+button,
+select {
+  font: inherit;
+  color: inherit;
+  background: none;
+  border: none;
+}
+input {
+  min-width: 0;
+  width: 100%;
+  padding: 14px;
+  outline: none;
+  font-size: 17px;
+  font-weight: 650;
+  letter-spacing: 0.3px;
+}
+button {
+  cursor: pointer;
+  background: #096449;
+  color: white;
+  width: 100%;
+  justify-content: center;
+  border-radius: 13px;
+  font-weight: 750;
+  padding: 16px 8px;
+  margin-top: 18px;
+  gap: 12px;
+}
+button:hover {
+  background: #064b38;
+}
+button:disabled {
+  opacity: 0.75;
+}
+.link,
+.link:hover {
+  padding: 4px;
+  color: #096449;
+  background: none;
+}
+.scenario {
+  position: relative;
+  gap: 7px;
+  margin-top: 28px;
+  font-size: 13px;
+  color: #62736c;
+  border-top: 1px solid #e9eeea;
+  padding-top: 20px;
+}
+select {
+  appearance: none;
+  text-align: right;
+  margin-left: auto;
+  font-weight: 720;
+  color: #2c5547;
+  padding-right: 20px;
+  cursor: pointer;
+  max-width: 70%;
+}
+.scenario svg:last-child {
+  position: absolute;
+  right: 0;
+  pointer-events: none;
+}
+[role="alert"] {
+  font-size: 14px;
+  color: #a03c25;
+  margin: 12px 0;
+}
+dl div {
+  justify-content: space-between;
+  border-bottom: 1px solid #eee;
+  padding: 12px 0;
+}
+dd {
+  font-weight: 750;
+  margin: 0;
+}
+.spin {
+  animation: rotate 1s infinite linear;
+}
+@keyframes rotate {
+  to {
+    transform: rotate(360deg);
+  }
+}
+@media (max-width: 760px) {
+  header {
+    padding: 20px 6vw;
+  }
+  main {
+    padding: 2vh 4vw 6vh;
+    min-height: auto;
+  }
+  article {
+    display: flex;
+    flex-direction: column-reverse;
+    max-width: 480px;
+    min-height: auto;
+    border-radius: 22px;
+    padding: 8px;
+  }
+  aside {
+    height: 140px;
+    background-position: center 33%;
+    border-radius: 16px;
+  }
+  aside div {
+    display: none;
+  }
+  .content {
+    padding: 26px 5%;
+    width: 100%;
+  }
+  .icon {
+    display: none;
+  }
+  h1 {
+    margin-top: 0;
+  }
+  strong {
+    font-size: 20px;
+  }
+  .scenario {
+    font-size: 12px;
+    gap: 4px;
+  }
+  .field span {
+    padding: 0 11px;
+  }
+}
+.emailLink {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  margin-top: 22px;
+  color: #096449;
+  font-weight: 740;
+  text-decoration: none;
+}
+.emailLink:hover {
+  text-decoration: underline;
+}
+.content:has(.clerkForm) {
+  padding: 22px 4%;
+  min-width: 0;
+}
+.clerkForm {
+  display: grid;
+  justify-items: center;
+  min-width: 0;
+}
+.clerkForm > * {
+  max-width: 100%;
+}
+
+/* Email/password is the only primary method offered for this MFA demo. */
+.clerkForm .cl-socialButtonsRoot,
+.clerkForm .cl-dividerRow {
+  display: none;
+}
+
+.clerkForm {
+  grid-template-columns: minmax(0, 1fr);
+}
+.clerkForm .cl-rootBox,
+.clerkForm .cl-cardBox {
+  min-width: 0;
+  max-width: 100%;
+}
+.clerkForm .cl-rootBox {
+  width: min(100%, 25rem);
+}
+@media (max-width: 760px) {
+  .content:has(.clerkForm) {
+    padding: 16px 2%;
+  }
+  .clerkForm .cl-card {
+    padding-inline: clamp(14px, 5vw, 32px);
+  }
+  .clerkForm input {
+    font-size: 16px;
+  }
+}

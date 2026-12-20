@@ -1,0 +1,6 @@
+.env
+node_modules/
+.env.local
+dist/
+.DS_Store
+.env.*
