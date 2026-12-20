@@ -6,6 +6,8 @@ A web sandbox demonstrating two ways to use carrier-based phone verification wit
 
 > **Demo boundary** — The app creates real Clerk development accounts and sessions. Glide simulates the carrier. On desktop the QR code may disappear automatically when the simulated companion finishes. This demonstrates the integration and authorization decisions. It does not establish physical SIM possession, user approval on a second device, or live carrier coverage.
 
+[Build process and prompts](BUILD_PROCESS.md) · [FDE playbook and sample pilot](FDE_PLAYBOOK.md)
+
 ## Run the demo
 
 Use Node 24+, npm, Chrome, and a POSIX shell. Run from the repository root.
@@ -111,33 +113,9 @@ Run connected suites separately with the server running. They can create sandbox
 
 Start with `server.ts` for routes, `auth.ts` for access decisions, `identity.ts` for primary accounts, and `enrollment.ts` for bindings. The two browser journeys meet in `src/main.tsx`. Clerk integration lives in `src/session.ts` and `src/email.tsx`.
 
-## Build approach · prompt summaries by slice
+## Production integration considerations
 
-These are reusable summaries of the project instructions and decisions that guided the build. Each slice ended with an observable check.
-
-| Slice | Working prompt | Evidence requested |
-| --- | --- | --- |
-| 0 · Feasibility | Prove that successful Glide verification can establish a Clerk session without a second login screen. Test the smallest possible exchange first. | Redeem a ticket, call a protected API, reload, renew and sign out. |
-| 1 · Primary login | Build a custom phone flow for new and returning accounts. Preserve existing data and reject ambiguous matches. | Reuse the same identity. Deny failed and high-risk attempts. |
-| 2 · Enrollment | Keep Clerk's prebuilt login. Enroll a distinct test number on the authenticated account without changing its primary identifiers. | Compare the account before and after enrollment. |
-| 3 · MFA | Require the enrolled phone on every new password session. Keep the decision on the server. | Demonstrate two independent browsers, cancellation and a denied replay. |
-| 4 · Review | Keep the POC small. Correct mobile clipping, hide Google in the UI and add focused tests that run without provider credentials. | Check both forms at six widths and run the offline suite. |
-
-## Head of FDE · How I would deliver and scale this integration
-
-**The first client decision is what a successful phone check is allowed to authorize.** A retailer may want fewer abandoned signups. A financial services team may want stronger assurance before changing a payout destination. Those goals lead to different identifiers, fallback policies and success measures. I would agree on one journey and one measurable outcome before committing to a rollout.
-
-### Client delivery plan
-
-| Stage | Client work and owners | Decision or artifact |
-| --- | --- | --- |
-| Discovery | Product and identity engineering walk through signup, login, recovery and a high-risk action. Support shows real failure cases. | Baseline completion, time to sign in, support contacts and fraud losses by journey. Name the client decision maker and FDE lead. |
-| Design | Identity, security and data owners map Clerk identifiers, verification flags, Glide outcomes and every service that trusts a Clerk session. | Signed-off identity mapping, linking rules, protected-resource matrix and recovery policy. |
-| Prove | Pair one FDE with the client engineer. Test the provider handoff first, then one success and one denial for each flow. | Demonstration and decision log separating simulated behavior from physical-device evidence. |
-| Pilot | Agree on a small eligible cohort, comparison group, support coverage and stop conditions with product and risk. | Launch only after live-device checks, recovery rehearsal and a rollback drill. |
-| Operate | Client engineering owns the service. Support owns recovery. Risk reviews anomalies. FDE owns integration follow-up until handover. | Runbook, alerts, escalation contacts and a measured decision to expand, revise or stop. |
-
-I would send a short weekly update with the last demonstrated result, current risks, decisions needed, owner and due date. A provider constraint that changes scope gets escalated immediately. For example, if the client needs a Clerk-native MFA claim accepted by several independent services, I would resolve that requirement before offering the application checkpoint as a solution.
+The sandbox proves the two sign-in journeys. Before deployment, confirm who owns each identifier, which services enforce access and what happens when verification cannot finish.
 
 ### Identity and data contract
 
@@ -153,8 +131,6 @@ I would send a short weekly update with the last demonstrated result, current ri
 
 ### Production scoping checklist
 
-These are client decisions and engineering work beyond the sandbox.
-
 - **Fraud and step-up.** Agree when a recent SIM change, new device or sensitive transaction triggers a hold, stronger independent factor or review. Bind high-risk approvals to the intended action. Review false positives with risk and support.
 - **Fallback and recovery.** Distinguish an unsupported carrier, temporary outage, cancellation and a negative verification. Offer an approved alternative with appropriate assurance. Never let an outage or support workflow silently remove required MFA. Define recovery for lost devices, changed numbers and inaccessible networks.
 - **Device continuity.** Test real mobile redirects and cross-device QR completion, browser switching, private browsing, expired tabs and interrupted journeys. Ensure only the initiating desktop session receives access. Include accessibility and an alternative for users who cannot scan a code.
@@ -162,43 +138,14 @@ These are client decisions and engineering work beyond the sandbox.
 - **Privacy and observability.** Define retention, deletion and access responsibilities for phone data and fraud signals. Correlate application attempts and provider request IDs. Exclude raw numbers, credentials, tickets and tokens from logs. Track prepare → invoke → verify → Clerk session → protected access, with latency and failure reasons by cohort.
 - **Rollout and rollback.** Establish acceptable completion, fraud, fallback, latency and support thresholds before launch. Compare eligible users separately from total traffic. Give the client an owner and a switch to pause new enrollments while preserving required checks for enrolled users. Rehearse recovery before expanding.
 
-### Internal framework for scaling FDE
+## Beyond the POC — Head of FDE perspective
 
-One FDE owns the engagement from presales through the first post-launch review. I would give that FDE a reusable discovery checklist, pilot scorecard, test fixtures and support runbook. The customer and FDE keep a shared record of decisions, evidence, open risks and owners so the customer does not have to repeat discovery at each handoff.
+I would start with one customer decision. What should a successful phone check authorize? For signup, I would measure how many eligible users reach their first protected action. For MFA, I would first confirm that every service protecting that action can enforce the additional check. That distinction determines whether this architecture fits the customer and what the pilot needs to prove.
 
-#### Presales use-case checklist
+- [Build process](BUILD_PROCESS.md) covers the five slices, reconstructed prompts and evidence behind the engineering decisions.
+- [FDE playbook](FDE_PLAYBOOK.md) covers customer qualification, pilot economics, launch ownership and how to scale delivery.
 
-- **Customer problem.** Where do users abandon the journey or contact support? What does a failed verification cost? Who owns the business outcome?
-- **Best-fit journeys.** Start with mobile signup where SMS drop-off is measurable, or returning-user MFA where the app controls every protected resource. Prioritize a journey with enough eligible traffic to measure a change.
-- **Technical fit.** Confirm carrier and device coverage, primary identifiers, existing-account rules and which services enforce access. If the customer requires a native Clerk MFA claim across independent services, resolve that dependency before promising a pilot.
-- **Readiness.** Identify a pilot cohort, comparison group, analytics owner, support contact and launch decision maker. Walk through the experience for a customer who cannot complete carrier verification.
-
-#### Agree on success before the pilot
-
-The FDE and customer select one primary business KPI and record the baseline, target, denominator, data source, minimum sample, observation window and decision owner. Agree on performance and risk limits at the same time.
-
-| Measure | Example for a signup pilot |
-| --- | --- |
-| Business outcome | Percentage of eligible signup starts that reach the first protected action. Compare with the current SMS journey. |
-| Customer experience | Median time to access, abandonment by step, fallback completion and support contacts per 1,000 attempts. |
-| Technical performance | 95th-percentile time from verification start to access, provider error rate and Clerk session creation failures. |
-| Coverage and risk | Share of all starts eligible for Glide, confirmed account takeovers and false declines. Review by carrier and device. |
-
-**Pilot success** means the primary KPI reaches the agreed target over the agreed sample and time window, performance and risk stay within limits, and support can resolve a failed journey. Expand in stages when all three conditions hold. Extend the pilot if evidence is inconclusive. Pause expansion if a safety limit is breached. A successful sandbox login alone cannot establish business impact.
-
-#### Go-live and customer handoff
-
-Before launch, the FDE walks support through an unsupported carrier, a lost phone and a provider outage. The receiving team demonstrates how to trace a failed attempt, guide the user through recovery and escalate an unresolved issue. The handoff includes the dashboard, runbook, escalation contacts, rollback instructions and outstanding issues with named owners.
-
-During launch, the FDE reviews incidents and funnel changes with the customer. Once service is stable for the agreed period and the receiving team accepts ownership, support owns incidents and customer success owns adoption reviews. At a 30-day review, compare actual results with the pilot scorecard, review customer feedback and decide whether to expand to another cohort or use case.
-
-#### Turn delivery experience into reusable guidance
-
-The FDE updates the shared kit after each engagement and sends recurring gaps to product with their business impact. For Glide × Clerk, I would document automatic QR simulation, the current Node package name and the difference between a Clerk session and an application MFA grant.
-
-I would track time to first verified login, time to pilot, reuse of existing integration assets and the share of post-launch issues resolved without FDE involvement. These measures show where better tooling or documentation would help the next customer.
-
-### Reference material
+## Reference material
 
 - [Glide verification flow](https://docs.glideidentity.com/magic-auth/flow) and [sandbox scenarios](https://docs.glideidentity.com/magic-auth/testing) may require Glide access.
 - [Clerk session verification](https://clerk.com/docs/guides/sessions/manual-jwt-verification) and [session lifetime settings](https://clerk.com/docs/guides/secure/session-options) describe the identity layer used by the app.
